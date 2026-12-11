@@ -8,7 +8,7 @@
     "office_hours": "Monday to Friday, 7:30 AM to 3 PM",
     "pickup_hours": "Tuesday to Friday, 8 AM to 3 PM"
   },
-  "notice": "",
+  "notice": "We will be closed the 24th and 25th for Christmas",
   "home": {
     "headline": "Drums, pails and totes, ready for pickup in Albany",
     "intro": "We stock new and reconditioned steel drums, plastic drums, IBC totes and pails for shops, farms and homeowners. Call ahead and we'll have your order ready at the dock."
@@ -23,9 +23,9 @@
           "id": "steel-55-open-recon",
           "name": "55-gallon open-head steel drum",
           "condition": "Reconditioned",
-          "price": 60,
+          "price": 70,
           "unit": "each",
-          "in_stock": false,
+          "in_stock": true,
           "note": "Lid and locking ring included"
         },
         {
@@ -118,7 +118,7 @@
           "id": "ibc-330-used",
           "name": "330-gallon IBC tote",
           "condition": "Used, washed",
-          "price": 110,
+          "price": 120,
           "unit": "each",
           "in_stock": true,
           "note": ""
