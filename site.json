@@ -25,7 +25,7 @@
           "condition": "Reconditioned",
           "price": 60,
           "unit": "each",
-          "in_stock": true,
+          "in_stock": false,
           "note": "Lid and locking ring included"
         },
         {
