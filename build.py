@@ -17,6 +17,17 @@ OUT = ROOT / "docs"
 
 TEXT_LIMITS = {"notice": 300, "headline": 120, "intro": 600, "name": 80, "note": 120, "condition": 40, "unit": 20}
 
+# The pages run no JavaScript, so the browser is told to run none at all and load styles only from this site.
+# A meta tag works on any host (GitHub Pages can't send real headers). Security review 2026-12-14.
+CSP = "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+
+ALLOWED_KEYS = {
+    "site": {"business", "notice", "home", "categories"},
+    "business": {"name", "tagline", "phone", "email", "address", "office_hours", "pickup_hours"},
+    "home": {"headline", "intro"},
+    "category": {"slug", "name", "intro", "products"},
+}
+
 
 def fail(msg):
     raise ValueError(msg)
@@ -29,13 +40,22 @@ def check_text(value, where, limit):
         fail(f"{where} is too long ({len(value)} characters, limit {limit})")
 
 
+def check_keys(obj, kind, where):
+    if not isinstance(obj, dict):
+        fail(f"{where} must be an object")
+    extra = set(obj) - ALLOWED_KEYS[kind]
+    if extra:
+        fail(f"{where} has unknown fields: {', '.join(sorted(extra))}")
+
+
 def validate(data):
     """Raise ValueError with a plain reason if site.json is not usable."""
-    if not isinstance(data, dict):
-        fail("site.json must be an object")
+    check_keys(data, "site", "site.json")
     for key in ("business", "notice", "home", "categories"):
         if key not in data:
             fail(f"missing '{key}'")
+    check_keys(data["business"], "business", "business")
+    check_keys(data["home"], "home", "home")
     biz = data["business"]
     for key in ("name", "tagline", "phone", "email", "address", "office_hours", "pickup_hours"):
         check_text(biz.get(key), f"business.{key}", 150)
@@ -48,6 +68,7 @@ def validate(data):
     slugs, ids = set(), set()
     for ci, cat in enumerate(cats):
         where = f"categories[{ci}]"
+        check_keys(cat, "category", where)
         slug = cat.get("slug")
         if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug):
             fail(f"{where}.slug must be lowercase words joined by dashes")
@@ -83,6 +104,11 @@ def e(text):
     return html.escape(str(text), quote=True)
 
 
+def json_for_script(value):
+    """JSON that can't end the <script> tag it sits in: < > & become \\u escapes, which JSON readers decode back."""
+    return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
 def money(value):
     return f"${value:,.2f}".replace(".00", "")
 
@@ -96,6 +122,7 @@ def page(data, title, description, body, depth, extra_head=""):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{e(title)}</title>
@@ -155,7 +182,7 @@ def home(data):
   <div><h3>Pickup hours</h3><p>{e(biz["pickup_hours"])}</p></div>
   <div><h3>Order ahead</h3><p>Call <a href="tel:{re.sub(r'[^0-9+]', '', biz['phone'])}">{e(biz["phone"])}</a> and we'll have it ready.</p></div>
 </section>"""
-    head = f'<script type="application/ld+json">{json.dumps(schema)}</script>'
+    head = f'<script type="application/ld+json">{json_for_script(schema)}</script>'
     title = f'{biz["name"]} | Drums, totes and pails in Albany, NY'
     return page(data, title, data["home"]["intro"][:155], body, 0, head)
 
